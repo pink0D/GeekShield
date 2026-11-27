@@ -25,11 +25,12 @@ Easy mode (press L1 + R1 to activate this mode):
 */
 
 // change to GeekShieldDIY<1,2> if that board is used
+// GeekShieldMK40 and GeekShieldMK60 are also supported
 class : public GeekShieldV2 { 
 
   // uncomment for GeekShieldDIY
   /*
-  double batteryAdcScale() {
+  float batteryAdcScale() {
   
     return 3.5; // modify this value so battery voltage measured by ESP32 matches the value on multimeter
   };
@@ -53,8 +54,8 @@ class : public GeekShieldV2 {
 
   void processBluepadController(BluepadController* ctl) {
     
-    double speed = normalizeTriggerInput(ctl->throttle());  // R trigger to accelerate
-    double steer = normalizeStickInput(ctl->axisX());       // L stick to steer
+    float speed = normalizeTriggerInput(ctl->throttle());  // R trigger to accelerate
+    float steer = normalizeStickInput(ctl->axisX());       // L stick to steer
 
     bool brake =  normalizeTriggerInput(ctl->brake()) > 0;  // L trigger to brake
     //brake = false; // disable braking
