@@ -61,9 +61,6 @@ class GeekShieldBase :
     int adcPin = 0;
     double adcScale = 0;
 
-    int getNumMotors() { return numMotors; };
-    int getNumServos() { return numServos; };
-
     virtual void afterSetup(const int *motorPin1, const int *motorPin2, const int* servoPin, int adcPin, double adcScale) {
       
       this->adcPin = adcPin;
@@ -152,15 +149,15 @@ class GeekShieldV2 : public GeekShieldBase<2,4> {
       pinMode(powerCtlPin, OUTPUT);    // power hold pin
       digitalWrite(powerCtlPin, HIGH);
 
+      pinMode(batteryVoltagePin, INPUT); // ADC for voltage reading
+
+      button.begin(buttonPin, INPUT_PULLUP);
+
       indicator.setBrightness(20);
       indicator.begin(ledPin);
     }
 
     void afterSetup() final {
-
-      pinMode(batteryVoltagePin, INPUT); // ADC for voltage reading
-
-      button.begin(500, 5000, 10000, buttonPin, INPUT_PULLUP);
 
       const int motorPin1[] = {33, 22};
       const int motorPin2[] = {32, 19};
@@ -204,15 +201,15 @@ class GeekShieldDIY : public GeekShieldBase<numMotors,numServos> {
       pinMode(powerCtlPin, OUTPUT);    // power off pin
       digitalWrite(powerCtlPin, LOW);
 
+      pinMode(batteryVoltagePin, INPUT); // ADC for voltage reading
+
+      button.begin(buttonPin, INPUT);
+
       indicator.setBrightness(2);
       indicator.begin(ledPin);
     }
   
     void afterSetup() final {
-
-      pinMode(batteryVoltagePin, INPUT); // ADC for voltage reading
-
-      button.begin(500, 5000, 10000, buttonPin, INPUT);
 
       const int motorPin1[] = {14, 13};
       const int motorPin2[] = {15, 12};
