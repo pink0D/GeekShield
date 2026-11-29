@@ -76,6 +76,10 @@ class : public bluepadhub::Profile {
 
     MultiServoController.processBluepadController(this, ctl);
     MouldKingController.processBluepadController(this, ctl);
+
+    if (wasClicked(ctl->miscStart())) {
+      WebConfig.startWiFi();
+    }
   };
 
   void failsafe() {    

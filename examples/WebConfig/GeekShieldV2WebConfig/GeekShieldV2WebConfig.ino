@@ -62,6 +62,10 @@ class : public GeekShieldV2 {
 
     MultiMotorController.processBluepadController(this, ctl);
     MultiServoController.processBluepadController(this, ctl);
+
+    if (wasClicked(ctl->miscStart())) {
+      WebConfig.startWiFi();
+    }
   };
 
   void failsafe() {    
