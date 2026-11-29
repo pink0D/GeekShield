@@ -44,6 +44,8 @@ class : public bluepadhub::Profile {
 
   void setup() {
 
+    rebootAfterControllerDisconnect = true; // fix for ESP32-WROOM-32
+
     NeoPixelStatusIndicator.setBrightness(20); 
     NeoPixelStatusIndicator.begin(26);  
 
