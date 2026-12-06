@@ -248,6 +248,8 @@ class GeekShieldMK:
       bluepadhub::MultiFunctionButton btn;
 
       void beforeSetup() override {
+
+        rebootAfterControllerDisconnect = true; // fix for ESP32-WROOM-32
       
         led.setBrightness(20); 
         led.begin(26);  

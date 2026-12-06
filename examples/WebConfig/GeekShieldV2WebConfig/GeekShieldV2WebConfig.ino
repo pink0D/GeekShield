@@ -43,6 +43,8 @@ class : public GeekShieldV2 {
 
   void setup() {
 
+    WebConfig.setDefaultHostname("geekshield");
+    WebConfig.setDefaultSSID("GEEKSHIELD");
     WebConfig.webServer.addWebFiles(geekshield_web_data);
     WebConfig.begin();
 

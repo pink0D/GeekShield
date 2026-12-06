@@ -44,13 +44,13 @@ class : public bluepadhub::Profile {
 
   void setup() {
 
-    rebootAfterControllerDisconnect = true; // fix for ESP32-WROOM-32
-
     NeoPixelStatusIndicator.setBrightness(20); 
     NeoPixelStatusIndicator.begin(26);  
 
     MultiFunctionButton.begin(27);      
 
+    WebConfig.setDefaultHostname("mkgeek");
+    WebConfig.setDefaultSSID("MKGEEK");
     WebConfig.webServer.addWebFiles(geek_mk_web_data);
     WebConfig.begin();
 
@@ -87,6 +87,10 @@ class : public bluepadhub::Profile {
   void failsafe() {    
     MultiServoController.stop();
     MouldKingController.stop();
+  };
+
+  // empty method because MK::applyUpdates() is inside MouldKingController.processBluepadController
+  void afterProcessBluepadController() override {
   };
 
 } WebConfigProfile;
