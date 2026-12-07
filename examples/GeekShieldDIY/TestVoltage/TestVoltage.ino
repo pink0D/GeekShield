@@ -33,15 +33,15 @@ void setup() {
   Serial.begin(115200);
 }
 
-double readPinVoltage() {
+float readPinVoltage() {
 
-  double value_sum = 0;
-  double num_samples = SAMPLE_COUNT;
+  float value_sum = 0;
+  float num_samples = SAMPLE_COUNT;
 
   for (int i=0; i<SAMPLE_COUNT; i++) {
     vTaskDelayMillis(SAMPLE_DELAY);
 
-    double pin_value = 0;
+    float pin_value = 0;
     while(1) { 
       pin_value = analogReadMilliVolts(VOLTAGE_PIN);
       if (pin_value > ADC_MIN_VALUE_MILLIS
@@ -62,19 +62,19 @@ double readPinVoltage() {
   return 0;
 }
 
-double calibrateVoltage(double value) {
-  double X1 = V1_ESP;
-  double Y1 = V1_TRUE;
-  double X2 = V2_ESP;
-  double Y2 = V2_TRUE;
+float calibrateVoltage(float value) {
+  float X1 = V1_ESP;
+  float Y1 = V1_TRUE;
+  float X2 = V2_ESP;
+  float Y2 = V2_TRUE;
   return Y1 + (value - X1) * (Y2 - Y1) / (X2 - X1);
 }
 
 void loop() {
   vTaskDelayMillis(TASK_DELAY);
 
-  double voltage_raw = readPinVoltage();
-  double voltage_calibrated = calibrateVoltage(voltage_raw);
+  float voltage_raw = readPinVoltage();
+  float voltage_calibrated = calibrateVoltage(voltage_raw);
 
   Serial.printf("Voltage: raw = %.3f V, calibrated = %.3f V\n", voltage_raw, voltage_calibrated);
 }

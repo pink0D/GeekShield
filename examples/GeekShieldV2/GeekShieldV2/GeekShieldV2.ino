@@ -48,6 +48,9 @@ class : public GeekShieldV2 {
     // setServoMaxAngle(SERVO_1, 45);
     // setServoMaxAngle(SERVO_2, 90);    
 
+    // zero-position can be also adjusted:  setServoAngles(-15, 75) will move servo in -90..+60 range
+    // setServoAngles(SERVO_1, -15, 75);
+
     // PWM duty cycle for motors can be limited from 0 to 100% (default is full range)
     // usually it is recommended to set minimum 25% for Power Function motors
     setMotorLimits(MOTOR_A, 0.25, 1.0);
@@ -76,7 +79,7 @@ class : public GeekShieldV2 {
     // 1.0 = full speed forward / max servo rotation clockwise
     // -1.0 = full speed reverse / max servo rotation counter-clockwise
     // 0.0 stops motors / returns servo to zero position
-    // 0.5 / 0.75 or any other double value = set motor speed / servo rotation to 50% / 75% / etc
+    // 0.5 / 0.75 or any other float value = set motor speed / servo rotation to 50% / 75% / etc
 
     // normalizeStickInput/normalizeTriggerInput methods apply deadzone correction to raw values
     // then integer values from controller are mapped to normalized range (-1.0, 1.0) 

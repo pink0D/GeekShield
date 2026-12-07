@@ -18,6 +18,7 @@
 #include <MotorDriverHBridge.h>
 #include <ServoPWM.h>
 #include <VoltageMonitor.h>
+#include <MouldKingExtensions.h>
 
 #include "soc/soc.h"
 #include "soc/rtc_cntl_reg.h"
@@ -59,12 +60,9 @@ class GeekShieldBase :
     GeekShieldBase() {};
 
     int adcPin = 0;
-    double adcScale = 0;
+    float adcScale = 0;
 
-    int getNumMotors() { return numMotors; };
-    int getNumServos() { return numServos; };
-
-    virtual void afterSetup(const int *motorPin1, const int *motorPin2, const int* servoPin, int adcPin, double adcScale) {
+    virtual void afterSetup(const int *motorPin1, const int *motorPin2, const int* servoPin, int adcPin, float adcScale) {
       
       this->adcPin = adcPin;
 
@@ -102,7 +100,7 @@ class GeekShieldBase :
 
   private:
 
-    double readVoltage() override {       
+    float readVoltage() override {       
 
       return analogReadMilliVolts(adcPin) * adcScale / 1000.0;;
     }; 
@@ -140,7 +138,7 @@ class GeekShieldV2 : public GeekShieldBase<2,4> {
     const int buttonPin = 21;
     const int batteryVoltagePin = 37;
 
-    const double batteryScale = 4.4;
+    const float batteryScale = 4.4;
 
   protected:
 
@@ -152,15 +150,15 @@ class GeekShieldV2 : public GeekShieldBase<2,4> {
       pinMode(powerCtlPin, OUTPUT);    // power hold pin
       digitalWrite(powerCtlPin, HIGH);
 
+      pinMode(batteryVoltagePin, INPUT); // ADC for voltage reading
+
+      button.begin(buttonPin, INPUT_PULLUP);
+
       indicator.setBrightness(20);
       indicator.begin(ledPin);
     }
 
     void afterSetup() final {
-
-      pinMode(batteryVoltagePin, INPUT); // ADC for voltage reading
-
-      button.begin(500, 5000, 10000, buttonPin, INPUT_PULLUP);
 
       const int motorPin1[] = {33, 22};
       const int motorPin2[] = {32, 19};
@@ -195,7 +193,7 @@ class GeekShieldDIY : public GeekShieldBase<numMotors,numServos> {
     LedIndicator indicator;
     AnalogButton button;
 
-    virtual double batteryAdcScale() = 0;
+    virtual float batteryAdcScale() = 0;
 
     void beforeSetup() final {
 
@@ -204,15 +202,15 @@ class GeekShieldDIY : public GeekShieldBase<numMotors,numServos> {
       pinMode(powerCtlPin, OUTPUT);    // power off pin
       digitalWrite(powerCtlPin, LOW);
 
+      pinMode(batteryVoltagePin, INPUT); // ADC for voltage reading
+
+      button.begin(buttonPin, INPUT);
+
       indicator.setBrightness(2);
       indicator.begin(ledPin);
     }
   
     void afterSetup() final {
-
-      pinMode(batteryVoltagePin, INPUT); // ADC for voltage reading
-
-      button.begin(500, 5000, 10000, buttonPin, INPUT);
 
       const int motorPin1[] = {14, 13};
       const int motorPin2[] = {15, 12};
@@ -233,5 +231,69 @@ class GeekShieldDIY : public GeekShieldBase<numMotors,numServos> {
       digitalWrite(powerCtlPin, HIGH);    // power off pin
     };
 };
+
+///////////////////////////////////////////////////////////////
+// GeekShield MK
+///////////////////////////////////////////////////////////////
+
+template <class MKClass>
+class GeekShieldMK: 
+  protected bluepadhub::MultiServoUnit<6, bluepadhub::ServoPWM>,
+  protected MKClass,
+  public bluepadhub::Profile {
+
+    protected:
+
+      bluepadhub::NeoPixelStatusIndicator led;
+      bluepadhub::MultiFunctionButton btn;
+
+      void beforeSetup() override {
+
+        rebootAfterControllerDisconnect = true; // fix for ESP32-WROOM-32
+      
+        led.setBrightness(20); 
+        led.begin(26);  
+
+        btn.begin(27);      
+      };
+
+      void afterSetup() override {
+
+        int servo_pins [] = {32, 33, 25, 18, 19, 21};
+
+        for (int i=0; i<getServoCount(); i++) {
+          servo(i)->begin(servo_pins[i]);
+        }
+
+        MKClass::connectAsync();
+      };
+
+      void afterProcessBluepadController() override {
+
+        MKClass::applyUpdates();
+      };
+
+      void failsafe() override {
+        
+        this->stopServos();
+        this->stopMotors();
+
+      };
+
+    public:
+
+      void begin() {
+        BluepadHub.begin();
+      };
+
+      void update() {
+        BluepadHub.update();
+      };
+
+};
+
+typedef GeekShieldMK<MouldKing40Ext> GeekShieldMK40;
+typedef GeekShieldMK<MouldKing60Ext> GeekShieldMK60;
+
 
 #endif

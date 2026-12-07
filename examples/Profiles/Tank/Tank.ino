@@ -18,11 +18,12 @@ Controls: left & right sticks drive tracks independently
 */
 
 // change to GeekShieldDIY<1,2> if that board is used
+// GeekShieldMK40 and GeekShieldMK60 are also supported
 class : public GeekShieldV2 { 
 
   // uncomment for GeekShieldDIY
   /*
-  double batteryAdcScale() {
+  float batteryAdcScale() {
   
     return 3.5; // modify this value so battery voltage measured by ESP32 matches the value on multimeter
   };
@@ -43,8 +44,8 @@ class : public GeekShieldV2 {
 
   void processBluepadController(BluepadController* ctl) {
 
-    double drive_A = normalizeStickInput(ctl->axisY());
-    double drive_B = normalizeStickInput(ctl->axisRY());
+    float drive_A = normalizeStickInput(ctl->axisY());
+    float drive_B = normalizeStickInput(ctl->axisRY());
     
     updateMotor(MOTOR_A, drive_A); // change to "-drive_A" to change motor A direction
     updateMotor(MOTOR_B, drive_B); // change to "-drive_B" to change motor B direction
