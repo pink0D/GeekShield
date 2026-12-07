@@ -90,8 +90,7 @@ class : public bluepadhub::Profile {
   };
 
   // empty method because MK::applyUpdates() is inside MouldKingController.processBluepadController
-  void afterProcessBluepadController() override {
-  };
+  void afterProcessBluepadController() override {};
 
 } WebConfigProfile;
 
